@@ -95,6 +95,20 @@ export class MessageBubbleComponent implements AfterViewChecked {
     this.deleteMessage.emit(this.message().id);
   }
 
+  protected readonly copyStatus = signal('');
+  protected async copyMessage(): Promise<void> {
+    const msg = this.message();
+    const sender = this.isMine() ? this.#auth.currentUser()?.displayName || msg.senderId : this.partnerName();
+    const content = msg.checklist
+      ? [msg.checklist.title, ...msg.checklist.items.map(item => (item.completed ? '[x] ' : '[ ] ') + item.text)].join('\n')
+      : messagePreview(msg);
+    try {
+      await navigator.clipboard.writeText(`${sender} · ${new Date(msg.timestamp).toISOString()}\n${content}`);
+      this.copyStatus.set('Message copied');
+    } catch { this.copyStatus.set('Could not copy message'); }
+    this.closeMenu();
+  }
+
   protected onReply(): void {
     this.menuOpen.set(false);
     this.reply.emit(this.message());

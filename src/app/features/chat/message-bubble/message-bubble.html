@@ -135,6 +135,7 @@
       }
     </div>
 
+    <span class="sr-only" role="status">{{ copyStatus() }}</span>
     <!-- Keep actions in the scrollable flow, including for very tall checklist cards. -->
     @if (menuOpen()) {
       <div
@@ -177,6 +178,7 @@
           <span aria-hidden="true">↩</span>
           Reply
         </button>
+        <button pButton type="button" [text]="true" size="small" (click)="copyMessage()">Copy with sender and time</button>
         <app-bookmark-button [messageId]="message().id" />
         <!-- Delete (own messages only) -->
         @if (isMine()) {
